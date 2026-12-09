@@ -126,8 +126,19 @@ export class CodesService implements OnModuleInit, OnModuleDestroy {
     return trimmed.length > 0 ? trimmed.slice(0, 60) : 'Общее';
   }
 
-  async readAll(): Promise<QrItem[]> {
+  async readCategories(): Promise<string[]> {
     const rows = await this.db<QrCodeRow>('qr_codes')
+      .distinct('category')
+      .orderBy('category', 'asc');
+    return rows.map((row) => row.category);
+  }
+
+  async readAll(category?: string): Promise<QrItem[]> {
+    const query = this.db<QrCodeRow>('qr_codes');
+    if (category) {
+      query.where({ category });
+    }
+    const rows = await query
       .select(
         'id',
         'title',

@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QRMatrix — Список кодов (v0.0.6)</title>
+  <title>QRMatrix — Список кодов (v0.0.7)</title>
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
 </head>
 <body class="bg-light text-dark">
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="/">QRMatrix <span class="badge text-bg-primary ms-1">v0.0.6</span></a>
+      <a class="navbar-brand fw-bold" href="/">QRMatrix <span class="badge text-bg-primary ms-1">v0.0.7</span></a>
       <div class="navbar-nav gap-2">
         <a class="nav-link" href="/notifications">Уведомления</a>
         <a class="nav-link" href="/">Главная</a>
@@ -25,6 +25,24 @@
       <h1 class="h3 mb-0">Реестр QR-кодов</h1>
       <a class="btn btn-primary" href="/codes/new">+ Создать QR-код</a>
     </div>
+
+    <form method="GET" action="/codes" class="card card-body shadow-sm mb-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-6">
+          <label for="category" class="form-label fw-semibold mb-1">Категория</label>
+          <select id="category" name="category" class="form-select">
+            <option value="">Все категории</option>
+            {{#each categories}}
+              <option value="{{this.name}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+            {{/each}}
+          </select>
+        </div>
+        <div class="col-auto d-flex gap-2">
+          <button type="submit" class="btn btn-primary">Показать</button>
+          <a href="/codes" class="btn btn-outline-secondary">Сбросить</a>
+        </div>
+      </div>
+    </form>
 
     {{#if items.length}}
       <div class="card shadow-sm">
@@ -69,11 +87,19 @@
     {{else}}
       <div class="card border-0 shadow-sm text-center py-5 px-4 bg-white">
         <div class="card-body">
-          <span class="badge text-bg-secondary mb-2">База пуста</span>
-          <h2 class="h5 card-title">Сохранённых QR-кодов пока нет</h2>
-          <p class="card-text text-muted mx-auto mb-4" style="max-width: 480px;">
-            Список пуст до создания первой записи. Создайте первый QR-код через форму — запись сохранится в PostgreSQL.
-          </p>
+          {{#if isFiltered}}
+            <span class="badge text-bg-secondary mb-2">Ничего не найдено</span>
+            <h2 class="h5 card-title">В категории «{{selectedCategory}}» QR-кодов нет</h2>
+            <p class="card-text text-muted mx-auto mb-4" style="max-width: 480px;">
+              Выберите другую категорию или сбросьте фильтр.
+            </p>
+          {{else}}
+            <span class="badge text-bg-secondary mb-2">База пуста</span>
+            <h2 class="h5 card-title">Сохранённых QR-кодов пока нет</h2>
+            <p class="card-text text-muted mx-auto mb-4" style="max-width: 480px;">
+              Список пуст до создания первой записи. Создайте первый QR-код через форму — запись сохранится в PostgreSQL.
+            </p>
+          {{/if}}
           <div class="d-flex justify-content-center gap-2">
             <a class="btn btn-primary" href="/codes/new">Создать первый QR-код</a>
             <a class="btn btn-outline-secondary" href="/">На главную</a>
