@@ -10,7 +10,9 @@ export class CodesController {
   @Render('index')
   async getHome() {
     const items = await this.codesService.readAll();
-    return { count: items.length, version: '0.0.4' };
+    const notifications = await this.codesService.readNotifications();
+    const unreadCount = notifications.filter((n) => n.status === 'новое').length;
+    return { count: items.length, unreadCount, version: '0.0.5' };
   }
 
   @Get('codes')
@@ -81,6 +83,20 @@ export class CodesController {
     }
 
     return res.render('detail', { item });
+  }
+
+  @Get('notifications')
+  @Render('notifications')
+  async getNotifications() {
+    const notifications = await this.codesService.readNotifications();
+    const unreadCount = notifications.filter((n) => n.status === 'новое').length;
+    return { notifications, unreadCount };
+  }
+
+  @Post('notifications/read')
+  async markNotificationsRead(@Res() res: express.Response) {
+    await this.codesService.markAllRead();
+    return res.redirect('/notifications');
   }
 
   @Get('access-denied')
