@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QRMatrix — Карточка #{{item.id}} (v0.0.5)</title>
+  <title>QRMatrix — Карточка #{{item.id}} (v0.0.6)</title>
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
 </head>
 <body class="bg-light text-dark">
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="/">QRMatrix <span class="badge text-bg-primary ms-1">v0.0.4</span></a>
+      <a class="navbar-brand fw-bold" href="/">QRMatrix <span class="badge text-bg-primary ms-1">v0.0.6</span></a>
       <div class="navbar-nav gap-2">
         <a class="nav-link" href="/">Главная</a>
         <a class="nav-link" href="/notifications">Уведомления</a>
@@ -35,6 +35,9 @@
             <span class="badge text-bg-light border text-dark mb-2">Запись #{{item.id}}</span>
             <h1 class="h3 mb-3">{{item.title}}</h1>
             <dl class="row mb-3">
+              <dt class="col-sm-4 text-muted">Категория</dt>
+              <dd class="col-sm-8"><span class="badge text-bg-light border text-dark">{{item.category}}</span></dd>
+
               <dt class="col-sm-4 text-muted">Содержимое</dt>
               <dd class="col-sm-8"><code>{{item.content}}</code></dd>
 

@@ -3,6 +3,12 @@
 /node_modules
 /build
 
+
+
+#backup
+backup/
+*.sql
+
 # TypeScript build cache
 *.tsbuildinfo
 
