@@ -2,7 +2,7 @@ import { Body, Controller, Get, Param, Post, Query, Render, Res } from '@nestjs/
 import express from 'express';
 import { CodesService } from './codes.service.js';
 
-const APP_VERSION = '0.0.6';
+const APP_VERSION = '0.0.7';
 
 @Controller()
 export class CodesController {
@@ -19,9 +19,21 @@ export class CodesController {
 
   @Get('codes')
   @Render('list')
-  async getList() {
-    const items = await this.codesService.readAll();
-    return { items, version: APP_VERSION };
+  async getList(@Query('category') category?: string) {
+    const selected = (category || '').trim();
+    const items = await this.codesService.readAll(selected || undefined);
+    const names = await this.codesService.readCategories();
+    const categories = names.map((name) => ({
+      name,
+      selected: name === selected,
+    }));
+    return {
+      items,
+      categories,
+      selectedCategory: selected,
+      isFiltered: selected.length > 0,
+      version: APP_VERSION,
+    };
   }
 
   @Get('codes/new')
