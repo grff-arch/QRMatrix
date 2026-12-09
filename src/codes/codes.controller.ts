@@ -2,6 +2,8 @@ import { Body, Controller, Get, Param, Post, Query, Render, Res } from '@nestjs/
 import express from 'express';
 import { CodesService } from './codes.service.js';
 
+const APP_VERSION = '0.0.6';
+
 @Controller()
 export class CodesController {
   constructor(private readonly codesService: CodesService) {}
@@ -12,20 +14,20 @@ export class CodesController {
     const items = await this.codesService.readAll();
     const notifications = await this.codesService.readNotifications();
     const unreadCount = notifications.filter((n) => n.status === 'новое').length;
-    return { count: items.length, unreadCount, version: '0.0.5' };
+    return { count: items.length, unreadCount, version: APP_VERSION };
   }
 
   @Get('codes')
   @Render('list')
   async getList() {
     const items = await this.codesService.readAll();
-    return { items };
+    return { items, version: APP_VERSION };
   }
 
   @Get('codes/new')
   @Render('new')
   getNewForm() {
-    return {};
+    return { version: APP_VERSION };
   }
 
   @Post('codes')
@@ -33,6 +35,7 @@ export class CodesController {
     @Body('title') title: string,
     @Body('content') content: string,
     @Body('color') color: string,
+    @Body('category') category: string,
     @Res() res: express.Response,
   ) {
     const cleanTitle = (title || '').trim();
@@ -56,7 +59,12 @@ export class CodesController {
       );
     }
 
-    const created = await this.codesService.create(cleanTitle, cleanContent, color || '#000000');
+    const created = await this.codesService.create(
+      cleanTitle,
+      cleanContent,
+      color || '#000000',
+      category || 'Общее',
+    );
     return res.redirect(`/codes/${created.id}`);
   }
 
@@ -82,7 +90,7 @@ export class CodesController {
       );
     }
 
-    return res.render('detail', { item });
+    return res.render('detail', { item, version: APP_VERSION });
   }
 
   @Get('notifications')
@@ -90,7 +98,7 @@ export class CodesController {
   async getNotifications() {
     const notifications = await this.codesService.readNotifications();
     const unreadCount = notifications.filter((n) => n.status === 'новое').length;
-    return { notifications, unreadCount };
+    return { notifications, unreadCount, version: APP_VERSION };
   }
 
   @Post('notifications/read')
@@ -106,6 +114,7 @@ export class CodesController {
       reason:
         reason ||
         'Попытка выполнить запрещённое действие или открыть недоступный QR-код без прав администратора.',
+      version: APP_VERSION,
     };
   }
 }

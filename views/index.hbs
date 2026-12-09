@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QRMatrix — Главная (v0.0.5)</title>
+  <title>QRMatrix — Главная (v0.0.6)</title>
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
 </head>
 <body class="bg-light text-dark">
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="/">QRMatrix <span class="badge text-bg-primary ms-1">v0.0.5</span></a>
+      <a class="navbar-brand fw-bold" href="/">QRMatrix <span class="badge text-bg-primary ms-1">v0.0.6</span></a>
       <div class="navbar-nav gap-2">
         <a class="nav-link active" href="/">Главная</a>
         <a class="nav-link" href="/notifications">Уведомления</a>
@@ -24,10 +24,10 @@
     <div class="p-4 p-md-5 mb-4 bg-white border rounded-3 shadow-sm">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
         <h1 class="h2 mb-0">QRMatrix — генерация и просмотр QR-кодов</h1>
-        <span class="badge text-bg-secondary fs-6">Версия 0.0.4</span>
+        <span class="badge text-bg-secondary fs-6">Версия 0.0.6</span>
       </div>
       <p class="text-muted mb-3">
-        Постоянное хранение данных в PostgreSQL. Текущее количество записей в базе: <strong>{{count}}</strong>.
+        Постоянное хранение данных в PostgreSQL с миграциями Knex и поддержкой категорий. Текущее количество записей в базе: <strong>{{count}}</strong>.
       </p>
       <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-primary" href="/codes/new">Создать QR-код</a>
@@ -42,7 +42,7 @@
           <div class="card-body">
             <h2 class="h6 card-title fw-bold">1. Создание записи</h2>
             <p class="card-text small text-muted">
-              Генерация нового QR-кода с выбором цвета и сохранение в таблицу <code>qr_codes</code>.
+              Генерация нового QR-кода с выбором категории, цвета и сохранение в таблицу <code>qr_codes</code>.
             </p>
             <a href="/codes/new" class="btn btn-sm btn-primary">Перейти к форме</a>
           </div>
@@ -53,7 +53,7 @@
           <div class="card-body">
             <h2 class="h6 card-title fw-bold">2. Список и карточка</h2>
             <p class="card-text small text-muted">
-              Просмотр реестра сохранённых кодов и детальной карточки с возможностью скачать PNG.
+              Просмотр реестра сохранённых кодов с категорией и детальной карточки с возможностью скачать PNG.
             </p>
             <a href="/codes" class="btn btn-sm btn-outline-primary">Открыть реестр</a>
           </div>

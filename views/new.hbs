@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QRMatrix — Создать QR-код (v0.0.5)</title>
+  <title>QRMatrix — Создать QR-код (v0.0.6)</title>
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
 </head>
 <body class="bg-light text-dark">
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="/">QRMatrix <span class="badge text-bg-primary ms-1">v0.0.4</span></a>
+      <a class="navbar-brand fw-bold" href="/">QRMatrix <span class="badge text-bg-primary ms-1">v0.0.6</span></a>
       <div class="navbar-nav gap-2">
         <a class="nav-link" href="/">Главная</a>
         <a class="nav-link" href="/notifications">Уведомления</a>
@@ -27,13 +27,19 @@
           <div class="card-body p-4">
             <h1 class="h3 mb-2">Генерация нового QR-кода</h1>
             <p class="text-muted small mb-4">
-              Заполните название и текст/ссылку. Для проверки сценария отказа отправьте форму с пустыми полями.
+              Заполните название, категорию и текст/ссылку. Если категорию не указывать, применится значение «Общее».
             </p>
 
             <form method="POST" action="/codes">
               <div class="mb-3">
                 <label for="title" class="form-label fw-semibold">Название QR-кода</label>
                 <input id="title" name="title" type="text" class="form-control" placeholder="Например: Ссылка на презентацию" />
+              </div>
+
+              <div class="mb-3">
+                <label for="category" class="form-label fw-semibold">Категория</label>
+                <input id="category" name="category" type="text" maxlength="60" class="form-control" value="Общее" placeholder="Общее" />
+                <div class="form-text">По умолчанию используется «Общее» (до 60 символов).</div>
               </div>
 
               <div class="mb-3">

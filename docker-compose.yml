@@ -1,8 +1,21 @@
 name: mispisit-kiselev
 
 services:
+  app:
+    image: grffarch/qrmatrix:0.0.6
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      DATABASE_URL: postgres://app:app@db:5432/app
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: postgres:16
+    ports:
+      - "5432:5432" 
     environment:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: app
@@ -11,17 +24,29 @@ services:
       - dbdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app -d app"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+      interval: 3s
+      retries: 20
 
-  app:
-    image: grffarch/qrmatrix:0.0.5
-    ports:
-      - "8080:8080"
+  backup:
+    image: postgres:16
+    profiles: ["tools"]
     environment:
-      PORT: 8080
-      DATABASE_URL: postgres://app:app@db:5432/app
+      PGPASSWORD: app
+    volumes:
+      - ./backup:/backup
+    command: pg_dump -h db -U app -d app --clean --if-exists -f /backup/app.sql
+    depends_on:
+      db:
+        condition: service_healthy
+
+  restore:
+    image: postgres:16
+    profiles: ["tools"]
+    environment:
+      PGPASSWORD: app
+    volumes:
+      - ./backup:/backup
+    command: psql -h db -U app -d app -f /backup/app.sql
     depends_on:
       db:
         condition: service_healthy
