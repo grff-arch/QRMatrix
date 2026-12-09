@@ -12,6 +12,16 @@ export interface QrItem {
   createdAt: string;
 }
 
+export interface NotificationItem {
+  id: string;
+  qrCodeId: string;
+  qrTitle: string;
+  eventType: string;
+  message: string;
+  status: string;
+  createdAt: string;
+}
+
 interface QrCodeRow {
   id: number;
   title: string;
@@ -19,6 +29,16 @@ interface QrCodeRow {
   color: string;
   is_private: boolean;
   data_url: string;
+  created_at: string;
+}
+
+interface NotificationRow {
+  id: number;
+  qr_code_id: number;
+  qr_title: string;
+  event_type: string;
+  message: string;
+  status: string;
   created_at: string;
 }
 
@@ -42,6 +62,18 @@ export class CodesService implements OnModuleInit, OnModuleDestroy {
         color VARCHAR(20) NOT NULL DEFAULT '#000000',
         is_private BOOLEAN NOT NULL DEFAULT FALSE,
         data_url TEXT NOT NULL,
+        created_at VARCHAR(20) NOT NULL
+      );
+    `);
+
+    await this.pool.query(`
+      CREATE TABLE IF NOT EXISTS notifications (
+        id SERIAL PRIMARY KEY,
+        qr_code_id INTEGER NOT NULL REFERENCES qr_codes(id) ON DELETE CASCADE,
+        qr_title VARCHAR(120) NOT NULL,
+        event_type VARCHAR(60) NOT NULL,
+        message TEXT NOT NULL,
+        status VARCHAR(30) NOT NULL DEFAULT 'новое',
         created_at VARCHAR(20) NOT NULL
       );
     `);
@@ -74,6 +106,18 @@ export class CodesService implements OnModuleInit, OnModuleDestroy {
       color: row.color,
       isPrivate: row.is_private,
       dataUrl: row.data_url,
+      createdAt: row.created_at,
+    };
+  }
+
+  private mapNotificationRow(row: NotificationRow): NotificationItem {
+    return {
+      id: String(row.id),
+      qrCodeId: String(row.qr_code_id),
+      qrTitle: row.qr_title,
+      eventType: row.event_type,
+      message: row.message,
+      status: row.status,
       createdAt: row.created_at,
     };
   }
@@ -123,6 +167,36 @@ export class CodesService implements OnModuleInit, OnModuleDestroy {
       [cleanTitle, cleanContent, validColor, dataUrl, createdAt],
     );
 
-    return this.mapRow(result.rows[0]);
+    const item = this.mapRow(result.rows[0]);
+
+    await this.pool.query(
+      `INSERT INTO notifications (qr_code_id, qr_title, event_type, message, status, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [
+        Number(item.id),
+        item.title,
+        'QR_CREATED',
+        `Создан новый QR-код «${item.title}» (запись #${item.id}).`,
+        'новое',
+        createdAt,
+      ],
+    );
+
+    return item;
+  }
+
+  async readNotifications(): Promise<NotificationItem[]> {
+    const result = await this.pool.query<NotificationRow>(
+      `SELECT id, qr_code_id, qr_title, event_type, message, status, created_at
+       FROM notifications
+       ORDER BY id DESC`,
+    );
+    return result.rows.map((row) => this.mapNotificationRow(row));
+  }
+
+  async markAllRead(): Promise<void> {
+    await this.pool.query(
+      `UPDATE notifications SET status = 'прочитано' WHERE status = 'новое'`,
+    );
   }
 }
